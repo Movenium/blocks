@@ -93,6 +93,7 @@ class mocker {
     }
 
     writefile(requestParameters, requestResponse, filename) {
+        if (filename.includes('..')) throw new Error("Invalid path: directory traversal not allowed")
         fs.writeFile(filename, JSON.stringify({request: requestParameters, response: requestResponse, recordings: this.recordings}, null, 4), null, () => {})
     }
 
