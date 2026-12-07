@@ -237,4 +237,21 @@ describe('Security', function() {
         )
     })
 
+    it('mocker: writefile() refuses a filename that escapes the recordings path', function() {
+        const fs = require('fs')
+        const mocker = new mockRecorder("record", {type: "collect"})
+        const original = fs.writeFile
+        let written = null
+        fs.writeFile = (filename) => { written = filename }
+        try {
+            assert.strictEqual(mocker.writefile(null, [], "recordings/recording-/../../escaped.json"), false)
+            assert.strictEqual(mocker.writefile(null, [], "/tmp/escaped.json"), false)
+            assert.strictEqual(written, null)
+            assert.strictEqual(mocker.writefile(null, [], "recordings/recording-ok.json"), true)
+            assert.strictEqual(written, "recordings/recording-ok.json")
+        } finally {
+            fs.writeFile = original
+        }
+    })
+
 })
