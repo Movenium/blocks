@@ -6,6 +6,7 @@ mock any external API function easily
  */
 
 const fs = require('fs');
+const nodePath = require('path');
 //var Promise = require("bluebird")
 
 
@@ -93,7 +94,15 @@ class mocker {
     }
 
     writefile(requestParameters, requestResponse, filename) {
+        // filename can come from the X-blocks-record request header, keep it inside this.path
+        const base = nodePath.resolve(this.path)
+        const target = nodePath.resolve(filename)
+        if (!target.startsWith(base + nodePath.sep)) {
+            console.error("refusing to write recording outside " + base + ": " + filename)
+            return false
+        }
         fs.writeFile(filename, JSON.stringify({request: requestParameters, response: requestResponse, recordings: this.recordings}, null, 4), null, () => {})
+        return true
     }
 
     mock(path, params) {
