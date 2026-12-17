@@ -244,7 +244,7 @@ describe('Security', function() {
         let written = null
         fs.writeFile = (filename) => { written = filename }
         try {
-            assert.strictEqual(mocker.writefile(null, [], "recordings/recording-/../../escaped.json"), false)
+            assert.throws(() => mocker.writefile(null, [], "recordings/recording-/../../escaped.json"), /directory traversal/)
             assert.strictEqual(mocker.writefile(null, [], "/tmp/escaped.json"), false)
             assert.strictEqual(written, null)
             assert.strictEqual(mocker.writefile(null, [], "recordings/recording-ok.json"), true)

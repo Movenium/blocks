@@ -94,6 +94,7 @@ class mocker {
     }
 
     writefile(requestParameters, requestResponse, filename) {
+        if (filename.includes('..')) throw new Error("Invalid path: directory traversal not allowed")
         // filename can come from the X-blocks-record request header, keep it inside this.path
         const base = nodePath.resolve(this.path)
         const target = nodePath.resolve(filename)
